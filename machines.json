@@ -1,0 +1,8 @@
+[
+  { "id": 1, "nom": "Machine 1", "etat": "En marche", "programme": "Prog A", "x": 50,  "y": 60,  "image": "machine(5).png" },
+  { "id": 2, "nom": "Machine 2", "etat": "En arrêt", "programme": "Prog B", "x": 180, "y": 60,  "image": "machine(5).png" },
+  { "id": 3, "nom": "Machine 3", "etat": "En marche", "programme": "Prog C", "x": 310, "y": 60,  "image": "machine(5).png" },
+  { "id": 4, "nom": "Machine 4", "etat": "En maintenance", "programme": "Prog D", "x": 440, "y": 60,  "image": "machine(5).png" },
+  { "id": 5, "nom": "Machine 5", "etat": "En marche", "programme": "Prog E", "x": 570, "y": 60,  "image": "machine(5).png" },
+  { "id": 6, "nom": "Machine 6", "etat": "En arrêt", "programme": "Prog F", "x": 50,  "y": 200, "image": "machine(5).png" }
+]

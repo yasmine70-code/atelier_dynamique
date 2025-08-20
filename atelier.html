@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atelier Dynamique</title>
+<style>
+  body { font-family: Arial, sans-serif; background: #eef2f3; margin: 0; padding: 20px; }
+  header { display: flex; justify-content: space-between; align-items: center; background: #ee7aaa; color: white; padding: 10px 20px; border-radius: 8px; }
+  #logoutBtn { background: #d93025; border: none; color: white; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: bold; }
+  #logoutBtn:hover { background: #a9231a; }
+  .container { display: flex; gap: 20px; margin-top: 20px; }
+  #machineList { width: 280px; background: white; padding: 15px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.2); height: 500px; overflow-y: auto; }
+  #machineList h3 { margin-top: 0; }
+  .machine-item { padding: 10px; margin: 8px 0; border: 1px solid #ccc; border-radius: 6px; background: #f9f9f9; cursor: pointer; display: flex; align-items: center; gap: 10px; }
+  .machine-item img { width: 30px; height: 30px; }
+  .machine-item:hover { background: #dce6f9; }
+  canvas { border: 2px solid #333; background: white; cursor: grab; flex: 1; }
+  #info { background: white; padding: 15px; margin-top: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.2); max-width: 100%; }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+  td, th { border: 1px solid #ccc; padding: 8px; text-align: center; }
+  th { background: #ee7aaa; color: white; }
+  #counters { margin-top: 10px; font-weight: bold; }
+  #minimap { border: 1px solid #666; background: #fff; position: absolute; bottom: 20px; right: 20px; }
+body {
+  font-family: Arial, sans-serif;
+  background: #eef2f3;
+  margin: 0;
+  padding: 20px;
+}
+
+/* Header */
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #ee7aaa;
+  color: white;
+  padding: 15px 25px;
+  border-radius: 10px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+#logoutBtn {
+  background: #d93025;
+  border: none;
+  color: white;
+  padding: 10px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: background 0.2s ease, transform 0.1s ease;
+}
+#logoutBtn:hover {
+  background: #a9231a;
+  transform: translateY(-1px);
+}
+
+/* Container principal */
+.container {
+  display: flex;
+  gap: 25px;
+  margin-top: 25px;
+}
+
+/* Liste des machines */
+#machineList {
+  width: 280px;
+  background: #fff;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+  height: 500px;
+  overflow-y: auto;
+}
+#machineList h3 {
+  margin-top: 0;
+  margin-bottom: 15px;
+  color: #ee7aaa;
+  text-align: center;
+}
+.machine-item {
+  padding: 12px;
+  margin: 10px 0;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  background: #f9f9f9;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transition: background 0.2s ease, transform 0.1s ease;
+}
+.machine-item img {
+  width: 35px;
+  height: 35px;
+}
+.machine-item:hover {
+  background: #dce6f9;
+  transform: translateX(2px);
+}
+
+/* Canvas */
+canvas {
+  border: 2px solid #333;
+  background: white;
+  cursor: grab;
+  flex: 1;
+  border-radius: 10px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+/* Mini-map */
+#minimap {
+  border: 2px solid #666;
+  background: #fff;
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+  border-radius: 8px;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+}
+
+/* Info machine */
+#info {
+  background: #fff;
+  padding: 20px;
+  margin-top: 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+}
+#info table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+}
+#info td, #info th {
+  border: 1px solid #ccc;
+  padding: 8px;
+  text-align: center;
+}
+#info th {
+  background: #ee7aaa;
+  color: white;
+}
+
+/* Counters */
+#counters {
+  margin-top: 12px;
+  font-weight: bold;
+  text-align: center;
+  color: #333;
+}
+
+/* Tooltip / sélection désactivée */
+canvas, .machine-item {
+  user-select: none;
+}
+
+/* Boutons d'action machine */
+#info button {
+  margin-top: 10px;
+  background: #ee7aaa;
+  color: white;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: background 0.2s ease, transform 0.1s ease;
+}
+#info button:hover {
+  background: #d55f8f;
+  transform: translateY(-1px);
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div id="usernameDisplay"></div>
+  <button id="logoutBtn">Déconnexion</button>
+</header>
+
+<h1>Simulation Atelier - Liste ↔ Atelier</h1>
+
+<div class="container">
+  <div id="machineList">
+    <h3>Liste des machines</h3>
+    <div id="listContent">Chargement...</div>
+    <div id="counters"></div>
+  </div>
+
+  <canvas id="atelier" width="900" height="500"></canvas>
+</div>
+
+<canvas id="minimap" width="200" height="120"></canvas>
+
+<div id="info">
+  <strong>Infos machine :</strong>
+  <div id="machineData">Cliquez ou déplacez une machine pour voir ses données.</div>
+</div>
+
+<script>
+  const role = localStorage.getItem('role');
+  const username = localStorage.getItem('username');
+  if (!role || !username) window.location.href = "login.html";
+  else document.getElementById('usernameDisplay').textContent = `Connecté : ${username} (${role})`;
+
+  const urlParams = new URLSearchParams(window.location.search);
+  let atelierId = urlParams.get('id') || localStorage.getItem('atelier_id');
+  if (!atelierId) { alert("ID de l'atelier manquant !"); throw new Error("ID atelier manquant"); }
+  localStorage.setItem('atelier_id', atelierId);
+
+  let canvas = document.getElementById("atelier");
+  let ctx = canvas.getContext("2d");
+  let mini = document.getElementById("minimap");
+  let ctxMini = mini.getContext("2d");
+
+  let machines = [];
+  let availableMachines = [];
+  let images = {};
+  let selectedMachine = null;
+  let offsetX = 0, offsetY = 0;
+  let isDragging = false;
+
+  function getEtatColor(etat) {
+    if (etat.includes("marche")) return "rgba(0,200,0,0.4)";
+    if (etat.includes("arrêt")) return "rgba(200,0,0,0.4)";
+    if (etat.includes("maintenance")) return "rgba(255,165,0,0.5)";
+    return "rgba(0,0,0,0.3)";
+  }
+
+  function drawMachines() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    machines.forEach(m => {
+      ctx.fillStyle = getEtatColor(m.etat.toLowerCase());
+      ctx.beginPath();
+      ctx.arc(m.x + 40, m.y + 40, 45, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.drawImage(images[m.id], m.x, m.y, 80, 80);
+    });
+    drawMiniMap(); // <-- mini-map se met à jour correctement
+    saveState();
+  }
+
+  function drawMiniMap() {
+    ctxMini.clearRect(0, 0, mini.width, mini.height);
+    let scaleX = mini.width / canvas.width;
+    let scaleY = mini.height / canvas.height;
+    machines.forEach(m => {
+      ctxMini.fillStyle = getEtatColor(m.etat.toLowerCase());
+      ctxMini.fillRect(m.x * scaleX, m.y * scaleY, 10, 10);
+    });
+  }
+
+  function displayInfo(m) {
+    document.getElementById("machineData").innerHTML = `
+      <table>
+        <tr><th>Nom</th><th>État</th><th>Programme</th><th>Position</th></tr>
+        <tr>
+          <td>${m.nom}</td>
+          <td>${m.etat}</td>
+          <td>${m.programme}</td>
+          <td>(${Math.round(m.x)}, ${Math.round(m.y)})</td>
+        </tr>
+      </table>
+      ${role === "admin" ? "<button onclick='removeFromAtelier(" + m.id + ")'>❌ Retirer du canvas</button>" : ""}
+    `;
+  }
+
+  function renderMachineList() {
+    const listContent = document.getElementById("listContent");
+    listContent.innerHTML = "";
+    if (availableMachines.length === 0) { listContent.innerHTML = "<p>Aucune machine disponible</p>"; }
+    else {
+      availableMachines.forEach(m => {
+        let div = document.createElement("div");
+        div.className = "machine-item";
+        div.innerHTML = `<img src="${m.image}" alt="img"><span>${m.nom} (${m.etat})</span>`;
+        if (role === "admin") div.onclick = () => addToAtelier(m.id);
+        listContent.appendChild(div);
+      });
+    }
+    document.getElementById("counters").textContent =
+      `Machines en liste : ${availableMachines.length} | En atelier : ${machines.length}`;
+  }
+
+  function addToAtelier(id) {
+    let m = availableMachines.find(x => x.id === id);
+    if (!m) return;
+    if (m.x == null || m.y == null) { m.x = 50 + Math.random() * (canvas.width - 100); m.y = 50 + Math.random() * (canvas.height - 100); }
+    machines.push(m);
+    availableMachines = availableMachines.filter(x => x.id !== id);
+    renderMachineList();
+    drawMachines();
+  }
+
+  function removeFromAtelier(id) {
+    let m = machines.find(x => x.id === id);
+    if (!m) return;
+    availableMachines.push(m);
+    machines = machines.filter(x => x.id !== id);
+    renderMachineList();
+    drawMachines();
+    document.getElementById("machineData").textContent = "Machine retirée.";
+  }
+
+  function saveState() {
+    if (!atelierId) return;
+    let allAteliers = JSON.parse(localStorage.getItem("machinesData")) || {};
+    allAteliers[atelierId] = { machines: machines, availableMachines: availableMachines };
+    localStorage.setItem("machinesData", JSON.stringify(allAteliers));
+  }
+
+  function loadState() {
+    if (!atelierId) return false;
+    let allAteliers = JSON.parse(localStorage.getItem("machinesData")) || {};
+    if (allAteliers[atelierId]) {
+      machines = allAteliers[atelierId].machines || [];
+      availableMachines = allAteliers[atelierId].availableMachines || [];
+      [...machines, ...availableMachines].forEach(m => {
+        let img = new Image();
+        img.src = m.image;
+        images[m.id] = img;
+        img.onload = drawMachines;
+      });
+      renderMachineList();
+      drawMachines();
+      return true;
+    }
+    return false;
+  }
+
+  function loadMachinesFromAPI() {
+    if (loadState()) return;
+    fetch("machines.json")
+      .then(res => res.json())
+      .then(data => {
+        availableMachines = data;
+        availableMachines.forEach(m => {
+          let img = new Image();
+          img.src = m.image;
+          images[m.id] = img;
+          img.onload = drawMachines;
+        });
+        renderMachineList();
+      })
+      .catch(err => console.error("Erreur chargement machines :", err));
+  }
+
+  function getMousePos(evt) {
+    const rect = canvas.getBoundingClientRect();
+    return { x: (evt.clientX - rect.left) * canvas.width / rect.width, y: (evt.clientY - rect.top) * canvas.height / rect.height };
+  }
+
+  canvas.addEventListener("mousedown", evt => {
+    if (role !== "admin") return;
+    const pos = getMousePos(evt);
+    for (let i = machines.length - 1; i >= 0; i--) {
+      let m = machines[i];
+      if (pos.x >= m.x && pos.x <= m.x + 80 && pos.y >= m.y && pos.y <= m.y + 80) {
+        selectedMachine = m;
+        offsetX = pos.x - m.x;
+        offsetY = pos.y - m.y;
+        isDragging = true;
+        canvas.style.cursor = "grabbing";
+        break;
+      }
+    }
+  });
+
+  canvas.addEventListener("mousemove", evt => {
+    if (!isDragging || !selectedMachine) return;
+    const pos = getMousePos(evt);
+    selectedMachine.x = Math.max(0, Math.min(canvas.width - 80, pos.x - offsetX));
+    selectedMachine.y = Math.max(0, Math.min(canvas.height - 80, pos.y - offsetY));
+    drawMachines();
+  });
+
+  canvas.addEventListener("mouseup", () => { if (isDragging && selectedMachine) displayInfo(selectedMachine); isDragging = false; selectedMachine = null; canvas.style.cursor = "grab"; });
+  canvas.addEventListener("mouseleave", () => { isDragging = false; selectedMachine = null; canvas.style.cursor = "grab"; });
+  canvas.addEventListener("click", evt => { const pos = getMousePos(evt); machines.forEach(m => { if (pos.x >= m.x && pos.x <= m.x + 80 && pos.y >= m.y && pos.y <= m.y + 80) displayInfo(m); }); });
+
+  window.addEventListener("beforeunload", saveState);
+
+  document.getElementById("logoutBtn").addEventListener("click", () => {
+    saveState();
+    localStorage.removeItem("username");
+    localStorage.removeItem("role");
+    window.location.href = "login.html";
+  });
+
+  loadMachinesFromAPI();
+</script>
+</body>
+</html>

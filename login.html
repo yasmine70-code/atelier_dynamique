@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connexion - Atelier Dynamique</title>
+<style>
+/* Background & centering */
+body {
+  font-family: Arial, sans-serif;
+  background: linear-gradient(to bottom right,#83ccf3,#e956ae);
+  display:flex; justify-content:center; align-items:center;
+  height:100vh; margin:0;
+}
+
+/* Container */
+.login-container {
+  background:white;
+  padding:30px;
+  border-radius:12px;
+  box-shadow:0 0 25px rgba(0,0,0,0.25);
+  text-align:center;
+  width:340px;
+  transition: transform 0.2s ease;
+}
+
+/* Title */
+h2 { margin-bottom:25px; color:#090708; }
+
+/* Inputs */
+input {
+  width:100%;
+  padding:12px;
+  margin:10px 0;
+  border:1px solid #ccc;
+  border-radius:8px;
+  font-size:14px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+input:focus {
+  border-color:#ee7aaa;
+  box-shadow:0 0 6px rgba(238,122,170,0.4);
+  outline:none;
+}
+
+/* Button */
+button {
+  background:#ee7aaa;
+  border:none;
+  color:white;
+  padding:12px;
+  width:100%;
+  border-radius:8px;
+  cursor:pointer;
+  font-size:16px;
+  font-weight:bold;
+  transition: background 0.2s ease, transform 0.1s ease;
+}
+button:hover {
+  background:#f897d1;
+  transform: translateY(-2px);
+}
+
+/* Error message */
+.error {
+  color:red;
+  margin-top:12px;
+  font-weight:bold;
+  transition: all 0.3s ease;
+}
+
+/* Shake animation */
+@keyframes shake {
+  0%,100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  50% { transform: translateX(5px); }
+  75% { transform: translateX(-5px); }
+}
+.login-container.shake {
+  animation: shake 0.3s;
+}
+</style>
+</head>
+<body>
+<div class="login-container" id="loginContainer">
+<h2>Connexion</h2>
+<input type="text" id="username" placeholder="Nom d'utilisateur">
+<input type="password" id="password" placeholder="Mot de passe">
+<button id="loginBtn">Se connecter</button>
+<p class="error" id="errorMsg"></p>
+</div>
+
+<script>
+const loginBtn = document.getElementById("loginBtn");
+const usernameInput = document.getElementById("username");
+const passwordInput = document.getElementById("password");
+const errorMsg = document.getElementById("errorMsg");
+const loginContainer = document.getElementById("loginContainer");
+
+loginBtn.addEventListener("click", async () => {
+  const username = usernameInput.value.trim();
+  const password = passwordInput.value.trim();
+  errorMsg.textContent = "";
+
+  if (!username || !password) {
+    errorMsg.textContent = "Veuillez remplir tous les champs.";
+    loginContainer.classList.add("shake");
+    setTimeout(() => loginContainer.classList.remove("shake"), 300);
+    return;
+  }
+
+  try {
+    const res = await fetch("api/login.php", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username, password })
+    });
+
+    const data = await res.json();
+
+    if (data.error) {
+      errorMsg.textContent = data.error;
+      loginContainer.classList.add("shake");
+      setTimeout(() => loginContainer.classList.remove("shake"), 300);
+    } else {
+      localStorage.setItem("username", data.username);
+      localStorage.setItem("role", data.role);
+      window.location.href = "listeAteliers.html";
+    }
+  } catch (err) {
+    errorMsg.textContent = "Erreur serveur: " + err.message;
+    loginContainer.classList.add("shake");
+    setTimeout(() => loginContainer.classList.remove("shake"), 300);
+  }
+});
+</script>
+</body>
+</html>

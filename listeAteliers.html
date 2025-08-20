@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liste des Ateliers</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+  body { font-family: Arial, sans-serif; background: #eef2f3; margin: 0; display: flex; }
+  .sidebar {
+    width: 220px; background: #ee7aaa; color: white; height: 100vh; padding: 20px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .sidebar h2 { text-align: center; margin-bottom: 30px; }
+  .sidebar button { background: none; border: none; color: white; font-size: 16px; margin: 10px 0; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+  .sidebar button:hover { text-decoration: underline; }
+  .content { flex: 1; padding: 20px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 20px; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+  th, td { border: 1px solid #ddd; padding: 10px; text-align: center; }
+  th { background: #ee7aaa; color: white; }
+  tr:hover { background: #f1f5ff; cursor: pointer; }
+  button.action { margin: 2px; padding: 6px 10px; border: none; border-radius: 6px; cursor: pointer; }
+  .edit { background: #ffb74d; color: white; }
+  .delete { background: #ee7aaa; color: white; }
+  .searchBar { padding: 8px; width: 100%; margin-top: 10px; border-radius: 6px; border: 1px solid #ccc; }
+  #addForm, #editForm {
+    margin-top: 20px; padding: 15px; background: white; border-radius: 8px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1); max-width: 600px;
+  }
+  #addForm input, #editForm input { padding: 8px; margin: 5px 0; width: calc(100% - 16px); border: 1px solid #ccc; border-radius: 6px; }
+  #addBtn, #editBtn { background: #ee7aaa; color: white; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; margin-top: 10px; }
+  #msg, #editMsg { margin-top: 8px; font-weight: bold; }
+  #atelierTable tbody tr {
+  user-select: none; /* Empêche la sélection de texte */
+} 
+  #atelierTable tbody tr:hover {
+    background: #dce6f9; /* Couleur de survol */
+  }
+  .fa { margin-right: 8px; }
+  /* Formulaires d'ajout et modification */
+#addForm, #editForm {
+  margin-top: 20px;
+  padding: 20px;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+  max-width: 600px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Petit effet hover sur les formulaires */
+#addForm:hover, #editForm:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+}
+
+/* Champs de saisie */
+#addForm input, #editForm input {
+  padding: 10px;
+  margin: 8px 0;
+  width: calc(100% - 20px);
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 14px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Focus sur les champs */
+#addForm input:focus, #editForm input:focus {
+  border-color: #ee7aaa;
+  box-shadow: 0 0 6px rgba(238, 122, 170, 0.4);
+  outline: none;
+}
+
+/* Boutons Ajouter / Enregistrer */
+#addBtn, #editBtn {
+  background: #ee7aaa;
+  color: white;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: background 0.2s ease, transform 0.1s ease;
+}
+
+/* Effet hover sur les boutons */
+#addBtn:hover, #editBtn:hover {
+  background: #d55f8f;
+  transform: translateY(-1px);
+}
+
+/* Messages de retour */
+#msg, #editMsg {
+  margin-top: 10px;
+  font-weight: bold;
+  color: #ee7aaa;
+}
+/* Modal de confirmation */
+.modal {
+  display: none; /* caché par défaut */
+  position: fixed;
+  top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(0,0,0,0.4); /* fond semi-transparent */
+  justify-content: center; align-items: center;
+  z-index: 1000;
+}
+
+.modal-content {
+  background: #fff;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+  max-width: 400px;
+  text-align: center;
+}
+
+.modal-buttons {
+  margin-top: 15px;
+  display: flex;
+  justify-content: space-around;
+}
+
+.modal-buttons button {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: background 0.2s ease;
+}
+
+#cancelBtn { background: #ccc; color: #333; }
+#cancelBtn:hover { background: #b3b3b3; }
+
+#confirmBtn { background: #ee7aaa; color: white; }
+#confirmBtn:hover { background: #d55f8f; }
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <div>
+    <h2>⚙️ Atelier</h2>
+    <p id="usernameDisplay"></p>
+    <button onclick="window.location.href='listeAteliers.html'"><i class="fa fa-list"></i> Ateliers</button>
+  </div>
+  <button id="logoutBtn"><i class="fa fa-sign-out-alt"></i> Déconnexion</button>
+</div>
+
+<div class="content">
+  <h1>Liste des Ateliers</h1>
+  <input type="text" id="searchBar" class="searchBar" placeholder="🔍 Rechercher un atelier..." onkeyup="filterTable()">
+
+  <table id="atelierTable">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Nom</th>
+        <th>Responsable</th>
+        <th>Description</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td colspan="5">Chargement...</td></tr>
+    </tbody>
+  </table>
+
+  <!-- Formulaire d'ajout -->
+  <div id="addForm" style="display:none;">
+    <h3>Ajouter un nouvel atelier</h3>
+    <input type="text" id="newNom" placeholder="Nom atelier">
+    <input type="text" id="newResp" placeholder="Responsable">
+    <input type="text" id="newDesc" placeholder="Description">
+    <button id="addBtn">Ajouter</button>
+    <div id="msg"></div>
+  </div>
+
+  <!-- Formulaire de modification -->
+  <div id="editForm" style="display:none;">
+    <h3>Modifier l'atelier</h3>
+    <input type="hidden" id="editId">
+    <input type="text" id="editNom" placeholder="Nom atelier">
+    <input type="text" id="editResp" placeholder="Responsable">
+    <input type="text" id="editDesc" placeholder="Description">
+    <button id="editBtn">Enregistrer</button>
+    <div id="editMsg"></div>
+  </div>
+</div>
+
+<script>
+const username = localStorage.getItem('username');
+const role = localStorage.getItem('role');
+if (!username || !role) window.location.href = "login.html";
+document.getElementById('usernameDisplay').textContent = `Connecté : ${username} (${role})`;
+
+// --- Logout ---
+document.getElementById('logoutBtn').addEventListener('click', () => {
+  localStorage.clear();
+  window.location.href = "login.html";
+});
+
+// --- Recherche ---
+function filterTable() {
+  const query = document.getElementById("searchBar").value.toLowerCase();
+  const rows = document.querySelectorAll("#atelierTable tbody tr");
+  rows.forEach(row => {
+    row.style.display = row.textContent.toLowerCase().includes(query) ? "" : "none";
+  });
+}
+
+// --- Charger ateliers ---
+async function loadAteliers() {
+  try {
+    const res = await fetch('api/ateliers.php');
+    const data = await res.json();
+    renderTable(data);
+    if(role === "admin") document.getElementById("addForm").style.display = "block";
+  } catch(e) {
+    console.error(e);
+    document.querySelector("#atelierTable tbody").innerHTML = "<tr><td colspan='5'>Erreur chargement ateliers</td></tr>";
+  }
+}
+
+function renderTable(ateliers) {
+  const tbody = document.querySelector("#atelierTable tbody");
+  tbody.innerHTML = "";
+  if(ateliers.length === 0){
+    tbody.innerHTML = "<tr><td colspan='5'>Aucun atelier</td></tr>";
+    return;
+  }
+  ateliers.forEach(at => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${at.id}</td>
+      <td>${at.nom}</td>
+      <td>${at.responsable}</td>
+      <td>${at.description}</td>
+      <td>
+        ${role==="admin" ? `
+        <button class="action edit" onclick="showEditForm(${at.id}, '${at.nom}', '${at.responsable}', '${at.description}')"><i class="fa fa-pen"></i></button>
+        <button class="action delete" onclick="deleteAtelier(${at.id})"><i class="fa fa-trash"></i></button>` : ""}
+      </td>
+    `;
+    tr.addEventListener("dblclick", () => {
+      localStorage.setItem("atelier_id", at.id);
+      localStorage.setItem("atelier_nom", at.nom);
+      window.location.href = "atelier.html?id=" + at.id;
+    });
+    tbody.appendChild(tr);
+  });
+}
+
+// --- Ajouter ---
+async function addAtelier() {
+  const nom = document.getElementById("newNom").value.trim();
+  const resp = document.getElementById("newResp").value.trim();
+  const desc = document.getElementById("newDesc").value.trim();
+  if(!nom || !resp){ 
+    document.getElementById("msg").textContent = "Nom et Responsable obligatoires";
+    return; 
+  }
+
+  try {
+    const res = await fetch('api/ateliers.php', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({nom, responsable: resp, description: desc})
+    });
+    const data = await res.json();
+    if(data.success){
+      document.getElementById("msg").textContent = "Atelier ajouté !";
+      document.getElementById("newNom").value = "";
+      document.getElementById("newResp").value = "";
+      document.getElementById("newDesc").value = "";
+      loadAteliers();
+    } else {
+      document.getElementById("msg").textContent = "Erreur : " + data.message;
+    }
+  } catch(e){
+    console.error(e);
+    document.getElementById("msg").textContent = "Erreur serveur";
+  }
+}
+document.getElementById("addBtn").addEventListener("click", addAtelier);
+
+// --- Afficher formulaire modification ---
+function showEditForm(id, nom, resp, desc){
+  document.getElementById("editForm").style.display = "block";
+  document.getElementById("editId").value = id;
+  document.getElementById("editNom").value = nom;
+  document.getElementById("editResp").value = resp;
+  document.getElementById("editDesc").value = desc;
+}
+
+// --- Enregistrer modification ---
+document.getElementById("editBtn").addEventListener("click", async () => {
+  const id = document.getElementById("editId").value;
+  const nom = document.getElementById("editNom").value.trim();
+  const resp = document.getElementById("editResp").value.trim();
+  const desc = document.getElementById("editDesc").value.trim();
+
+  try {
+    const res = await fetch('api/ateliers.php', {
+      method: 'PUT',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({id, nom, responsable: resp, description: desc})
+    });
+    const data = await res.json();
+    if(data.success){
+      document.getElementById("editMsg").textContent = "Atelier modifié !";
+      loadAteliers();
+    } else {
+      document.getElementById("editMsg").textContent = "Erreur : " + data.message;
+    }
+  } catch(e){
+    console.error(e);
+    document.getElementById("editMsg").textContent = "Erreur serveur";
+  }
+});
+
+// --- Supprimer ---
+async function deleteAtelier(id){
+  const modal = document.getElementById("confirmModal");
+  const confirmBtn = document.getElementById("confirmBtn");
+  const cancelBtn = document.getElementById("cancelBtn");
+
+  modal.style.display = "flex"; // afficher le modal
+
+  return new Promise((resolve) => {
+    cancelBtn.onclick = () => { modal.style.display = "none"; resolve(false); };
+    confirmBtn.onclick = async () => {
+      modal.style.display = "none";
+      try {
+        const res = await fetch('api/ateliers.php?id=' + id, { method: 'DELETE' });
+        const data = await res.json();
+        if(data.success) loadAteliers();
+        else alert("Erreur : " + data.message);
+      } catch(e){
+        console.error(e);
+        alert("Erreur serveur");
+      }
+      resolve(true);
+    };
+  });
+}
+
+loadAteliers();
+</script>
+<!-- Modal de confirmation -->
+<div id="confirmModal" class="modal">
+  <div class="modal-content">
+    <p>Voulez-vous vraiment supprimer cet atelier ?</p>
+    <div class="modal-buttons">
+      <button id="cancelBtn">Annuler</button>
+      <button id="confirmBtn">Supprimer</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>
