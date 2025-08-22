@@ -5,10 +5,34 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Atelier Dynamique</title>
 <style>
+  #toggleListBtn {
+  background: #eb2020;          /* Couleur violette agréable */
+  color: white;                 /* Texte blanc */
+  border: none;
+  padding: 10px 20px;
+  border-radius: 8px;           /* Coins arrondis */
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 14px;
+  transition: background 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease;
+  box-shadow: 0 3px 6px rgba(0,0,0,0.2);
+}
+
+#toggleListBtn:hover {
+  background: #f51f1f;          /* Couleur plus foncée au hover */
+  transform: translateY(-2px);  /* Légère élévation */
+  box-shadow: 0 5px 10px rgba(0,0,0,0.3);
+}
+
+#toggleListBtn:active {
+  transform: translateY(0);
+  box-shadow: 0 3px 6px rgba(0,0,0,0.2);
+}
+
   body { font-family: Arial, sans-serif; background: #eef2f3; margin: 0; padding: 20px; }
   header { display: flex; justify-content: space-between; align-items: center; background: #ee7aaa; color: white; padding: 10px 20px; border-radius: 8px; }
   #logoutBtn { background: #d93025; border: none; color: white; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: bold; }
-  #logoutBtn:hover { background: #a9231a; }
+  #logoutBtn:hover { background: #d93025; }
   .container { display: flex; gap: 20px; margin-top: 20px; }
   #machineList { width: 280px; background: white; padding: 15px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.2); height: 500px; overflow-y: auto; }
   #machineList h3 { margin-top: 0; }
@@ -51,7 +75,7 @@ header {
   transition: background 0.2s ease, transform 0.1s ease;
 }
 #logoutBtn:hover {
-  background: #a9231a;
+  background: #d93025;
   transform: translateY(-1px);
 }
 
@@ -172,6 +196,32 @@ canvas, .machine-item {
   background: #d55f8f;
   transform: translateY(-1px);
 }
+/* On masque la liste */
+  #machineList {
+    display: none;
+  } #logoutBtn {
+  background: #e53935;          /* Rouge vif */
+  color: white;                 /* Texte blanc */
+  border: none;
+  padding: 10px 20px;
+  border-radius: 8px;           /* Coins arrondis */
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 14px;
+  transition: background 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease;
+  box-shadow: 0 3px 6px rgba(0,0,0,0.2);
+}
+
+#logoutBtn:hover {
+  background: #b71c1c;          /* Rouge foncé au hover */
+  transform: translateY(-2px);  /* Légère élévation */
+  box-shadow: 0 5px 10px rgba(0,0,0,0.3);
+}
+
+#logoutBtn:active {
+  transform: translateY(0);
+  box-shadow: 0 3px 6px rgba(0,0,0,0.2);
+}
 </style>
 </head>
 <body>
@@ -179,6 +229,7 @@ canvas, .machine-item {
 <header>
   <div id="usernameDisplay"></div>
   <button id="logoutBtn">Déconnexion</button>
+  <button id="toggleListBtn">Afficher la liste des machines</button>
 </header>
 
 <h1>Simulation Atelier - Liste ↔ Atelier</h1>
@@ -389,8 +440,47 @@ canvas, .machine-item {
     localStorage.removeItem("role");
     window.location.href = "login.html";
   });
-
   loadMachinesFromAPI();
+  function drawMachines() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    machines.forEach(m => {
+      // Cercle coloré selon l'état
+      ctx.fillStyle = getEtatColor(m.etat.toLowerCase());
+      ctx.beginPath();
+      ctx.arc(m.x + 40, m.y + 40, 45, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Image machine
+      ctx.drawImage(images[m.id], m.x, m.y, 80, 80);
+
+      // --- Infos affichées directement ---
+      ctx.font = "12px Arial";
+      ctx.fillStyle = "black";
+      ctx.textAlign = "center";
+
+      let textY = m.y + 95; // sous l’image
+      ctx.fillText(m.nom, m.x + 40, textY);
+      ctx.fillText("État: " + m.etat, m.x + 40, textY + 14);
+      ctx.fillText("Prog: " + m.programme, m.x + 40, textY + 28);
+    });
+
+    drawMiniMap();
+    saveState();
+  }
+  const toggleBtn = document.getElementById("toggleListBtn");
+const machineList = document.getElementById("machineList");
+
+machineList.style.display = "none"; // liste cachée par défaut
+
+toggleBtn.addEventListener("click", () => {
+  if (machineList.style.display === "none") {
+    machineList.style.display = "block";
+    toggleBtn.textContent = "Cacher la liste des machines";
+  } else {
+    machineList.style.display = "none";
+    toggleBtn.textContent = "Afficher la liste des machines";
+  }
+});
 </script>
 </body>
 </html>
